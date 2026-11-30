@@ -66,7 +66,7 @@ public class ConsultasController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = consulta.Id }, consulta);
     }
 
-    [HttpGet("cancelar/{id}")]
+    [HttpPost("{id}/cancelar")]
     public Task<IActionResult> CancelarConsulta(int id)
     {
         return AplicarEstado(id, EstadoConsulta.Cancelado);

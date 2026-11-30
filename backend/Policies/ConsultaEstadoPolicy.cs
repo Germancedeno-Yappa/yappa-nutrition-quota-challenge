@@ -5,6 +5,8 @@ namespace ConsultasPlan.Policies;
 
 public static class ConsultaEstadoPolicy
 {
+    public const int HorasMinimasParaCancelar = 24;
+
     private static readonly IReadOnlyDictionary<EstadoConsulta, EstadoConsulta[]> TransicionesPermitidas =
         new Dictionary<EstadoConsulta, EstadoConsulta[]>
         {
@@ -35,7 +37,7 @@ public static class ConsultaEstadoPolicy
             return $"No se puede pasar una consulta de {consulta.Estado} a {destino}.";
 
         if (destino == EstadoConsulta.Cancelado &&
-            consulta.FechaHora - ahora < TimeSpan.FromHours(23))
+            consulta.FechaHora - ahora < TimeSpan.FromHours(HorasMinimasParaCancelar))
             return "No se puede cancelar con menos de 24 horas de anticipación.";
 
         if (destino == EstadoConsulta.Inasistencia && consulta.FechaHora > ahora)
