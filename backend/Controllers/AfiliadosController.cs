@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ConsultasPlan.Data;
+using ConsultasPlan.Helpers;
 using ConsultasPlan.Models;
+using ConsultasPlan.Policies;
 
 namespace ConsultasPlan.Controllers;
 
@@ -20,8 +22,15 @@ public class AfiliadosController : ControllerBase
     public async Task<IActionResult> GetAll()
     {
         var afiliados = await _context.Afiliados
+            .AsNoTracking()
             .Where(a => a.isActive)
             .ToListAsync();
+
+        var anio = DateTimeExtensions.AhoraEnArgentina().Year;
+        var conteos = await CupoNutricionPolicy.ContarPorAfiliado(_context, anio);
+        foreach (var afiliado in afiliados)
+            afiliado.ConsultasUsadas = conteos.GetValueOrDefault(afiliado.Id);
+
         return Ok(afiliados);
     }
 

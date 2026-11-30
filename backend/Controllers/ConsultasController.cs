@@ -49,8 +49,8 @@ public class ConsultasController : ControllerBase
         if (afiliado.Bloqueado)
             return BadRequest(new { mensaje = "El afiliado se encuentra bloqueado para agendar consultas." });
 
-        var profesionalExiste = await _context.Profesionales.AnyAsync(p => p.Id == consulta.ProfesionalId);
-        if (!profesionalExiste)
+        var profesional = await _context.Profesionales.FindAsync(consulta.ProfesionalId);
+        if (profesional == null)
             return NotFound(new { mensaje = "Profesional no encontrado." });
 
         var consultaConflicto = await _context.Consultas.AnyAsync(c =>
@@ -59,6 +59,10 @@ public class ConsultasController : ControllerBase
             c.Estado != EstadoConsulta.Cancelado);
         if (consultaConflicto)
             return BadRequest(new { mensaje = "El profesional ya tiene una consulta en ese horario." });
+
+        var errorCupo = await CupoNutricionPolicy.ValidarAlta(_context, consulta, profesional);
+        if (errorCupo != null)
+            return BadRequest(new { mensaje = errorCupo });
 
         consulta.FechaCreacion = DateTimeExtensions.AhoraEnArgentina();
         consulta.Estado = EstadoConsulta.Pendiente;

@@ -10,7 +10,7 @@
           <th>Email</th>
           <th>Teléfono</th>
           <th>Plan</th>
-          <th>Consultas usadas</th>
+          <th>Nutrición en el año</th>
           <th>Bloqueado</th>
           <th>Acciones</th>
         </tr>
