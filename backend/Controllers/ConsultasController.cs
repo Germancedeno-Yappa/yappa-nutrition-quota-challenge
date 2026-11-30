@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ConsultasPlan.Data;
+using ConsultasPlan.Helpers;
 using ConsultasPlan.Models;
 using ConsultasPlan.Policies;
 
@@ -59,7 +60,7 @@ public class ConsultasController : ControllerBase
         if (consultaConflicto)
             return BadRequest(new { mensaje = "El profesional ya tiene una consulta en ese horario." });
 
-        consulta.FechaCreacion = DateTime.UtcNow;
+        consulta.FechaCreacion = DateTimeExtensions.AhoraEnArgentina();
         consulta.Estado = EstadoConsulta.Pendiente;
         _context.Consultas.Add(consulta);
         await _context.SaveChangesAsync();
@@ -95,7 +96,7 @@ public class ConsultasController : ControllerBase
         var consulta = await _context.Consultas.FindAsync(id);
         if (consulta == null) return NotFound();
 
-        var error = ConsultaEstadoPolicy.Validar(consulta, destino, DateTime.Now);
+        var error = ConsultaEstadoPolicy.Validar(consulta, destino, DateTimeExtensions.AhoraEnArgentina());
         if (error != null)
             return BadRequest(new { mensaje = error });
 

@@ -46,7 +46,7 @@ public static class ConsultaEstadoPolicy
         if (destino == EstadoConsulta.Atendido && consulta.FechaHora > ahora)
             return "No se puede registrar la atención de una consulta futura.";
 
-        if (destino == EstadoConsulta.Atendido && !consulta.FechaHora.IsInCurrentYear())
+        if (destino == EstadoConsulta.Atendido && !consulta.FechaHora.IsInYear(ahora))
             return "Solo se pueden registrar atenciones de consultas del año en curso.";
 
         return null;
