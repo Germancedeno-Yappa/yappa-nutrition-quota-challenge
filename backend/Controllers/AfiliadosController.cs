@@ -19,7 +19,9 @@ public class AfiliadosController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
-        var afiliados = await _context.Afiliados.ToListAsync();
+        var afiliados = await _context.Afiliados
+            .Where(a => a.isActive)
+            .ToListAsync();
         return Ok(afiliados);
     }
 
@@ -60,9 +62,9 @@ public class AfiliadosController : ControllerBase
     public async Task<IActionResult> Delete(int id)
     {
         var afiliado = await _context.Afiliados.FindAsync(id);
-        if (afiliado == null) return NotFound();
+        if (afiliado == null || !afiliado.isActive) return NotFound();
 
-        _context.Afiliados.Remove(afiliado);
+        afiliado.isActive = false;
         await _context.SaveChangesAsync();
         return NoContent();
     }
