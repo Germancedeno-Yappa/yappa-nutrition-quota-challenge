@@ -34,6 +34,7 @@
         </tr>
       </tbody>
     </table>
+    <p v-else-if="errorCarga">No se pudieron cargar las consultas.</p>
     <p v-else>No hay consultas registradas.</p>
   </div>
 </template>
@@ -45,7 +46,8 @@ export default {
   name: 'ConsultasList',
   data() {
     return {
-      consultas: []
+      consultas: [],
+      errorCarga: false
     }
   },
   async mounted() {
@@ -53,7 +55,7 @@ export default {
       const res = await consultasApi.getAll()
       this.consultas = res.data
     } catch {
-      alert('Error al procesar la solicitud')
+      this.errorCarga = true
     }
   },
   methods: {
@@ -61,7 +63,14 @@ export default {
       return new Date(fecha).toLocaleString('es-AR')
     },
     async cancelar(id) {
-      await consultasApi.cancelar(id)
+      try {
+        const res = await consultasApi.cancelar(id)
+        this.consultas = this.consultas.map(consulta =>
+          consulta.id === id ? { ...consulta, estado: res.data.estado } : consulta
+        )
+      } catch {
+        // El interceptor ya mostró el mensaje del servidor.
+      }
     }
   }
 }

@@ -61,25 +61,46 @@ export default {
   async mounted() {
     try {
       const [aRes, pRes] = await Promise.all([afiliadosApi.getAll(), profesionalesApi.getAll()])
-      this.afiliados = aRes.data
+      this.afiliados = aRes.data.filter(a => !a.bloqueado)
       this.profesionales = pRes.data
     } catch {
-      alert('Error al procesar la solicitud')
+      // El interceptor ya mostró el mensaje del servidor.
     }
   },
   methods: {
+    validar() {
+      if (!this.form.afiliadoId) {
+        alert('Seleccioná un afiliado.')
+        return false
+      }
+      if (!this.form.profesionalId) {
+        alert('Seleccioná un profesional.')
+        return false
+      }
+      if (!this.form.fechaHora) {
+        alert('Ingresá la fecha y hora de la consulta.')
+        return false
+      }
+      const fecha = new Date(this.form.fechaHora)
+      if (Number.isNaN(fecha.getTime()) || fecha <= new Date()) {
+        alert('La fecha y hora de la consulta debe ser futura.')
+        return false
+      }
+      return true
+    },
     async guardar() {
+      if (!this.validar()) return
       try {
         await consultasApi.create({
           afiliadoId: Number(this.form.afiliadoId),
           profesionalId: Number(this.form.profesionalId),
           modalidad: this.form.modalidad,
           fechaHora: this.form.fechaHora,
-          motivo: this.form.motivo
+          motivo: this.form.motivo.trim()
         })
         this.$router.push('/consultas')
       } catch {
-        alert('Error al procesar la solicitud')
+        // El interceptor ya mostró el mensaje del servidor.
       }
     }
   }

@@ -34,6 +34,7 @@
         </tr>
       </tbody>
     </table>
+    <p v-else-if="errorCarga">No se pudieron cargar los afiliados.</p>
     <p v-else>No hay afiliados registrados.</p>
   </div>
 </template>
@@ -45,7 +46,8 @@ export default {
   name: 'AfiliadosList',
   data() {
     return {
-      afiliados: []
+      afiliados: [],
+      errorCarga: false
     }
   },
   async mounted() {
@@ -53,7 +55,7 @@ export default {
       const res = await afiliadosApi.getAll()
       this.afiliados = res.data
     } catch {
-      alert('Error al procesar la solicitud')
+      this.errorCarga = true
     }
   },
   methods: {
@@ -62,7 +64,7 @@ export default {
         await afiliadosApi.delete(id)
         this.afiliados = this.afiliados.filter(a => a.id !== id)
       } catch {
-        alert('Error al procesar la solicitud')
+        // El interceptor ya mostró el mensaje del servidor.
       }
     }
   }

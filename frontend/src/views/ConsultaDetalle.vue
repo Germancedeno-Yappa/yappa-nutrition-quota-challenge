@@ -28,6 +28,7 @@
         <button @click="marcarInasistencia">Marcar inasistencia</button>
       </div>
     </div>
+    <p v-else-if="errorCarga">No se pudo cargar la consulta.</p>
     <p v-else>Cargando...</p>
   </div>
 </template>
@@ -40,6 +41,7 @@ export default {
   data() {
     return {
       consulta: null,
+      errorCarga: false,
       nuevoEstado: 'Pendiente',
       estados: ['Pendiente', 'Confirmado', 'Cancelado', 'Atendido', 'Inasistencia']
     }
@@ -50,35 +52,53 @@ export default {
       this.consulta = res.data
       this.nuevoEstado = this.consulta.estado
     } catch {
-      alert('Error al procesar la solicitud')
+      this.errorCarga = true
     }
   },
   methods: {
     formatFecha(fecha) {
       return new Date(fecha).toLocaleString('es-AR')
     },
+    aplicarRespuesta(data) {
+      this.consulta = {
+        ...this.consulta,
+        ...data,
+        afiliado: data.afiliado ?? this.consulta.afiliado,
+        profesional: data.profesional ?? this.consulta.profesional
+      }
+      this.nuevoEstado = this.consulta.estado
+    },
     async cambiarEstado() {
       try {
         const res = await consultasApi.actualizarEstado(this.consulta.id, { estado: this.nuevoEstado })
-        this.consulta = res.data
+        this.aplicarRespuesta(res.data)
       } catch {
-        alert('Error al procesar la solicitud')
+        // El interceptor ya mostró el mensaje del servidor.
       }
     },
     async registrarAtencion() {
       try {
         const res = await consultasApi.registrarAtencion(this.consulta.id)
-        this.consulta = res.data
-        this.nuevoEstado = this.consulta.estado
+        this.aplicarRespuesta(res.data)
       } catch {
-        alert('Error al procesar la solicitud')
+        // El interceptor ya mostró el mensaje del servidor.
       }
     },
     async cancelar() {
-      await consultasApi.cancelar(this.consulta.id)
+      try {
+        const res = await consultasApi.cancelar(this.consulta.id)
+        this.aplicarRespuesta(res.data)
+      } catch {
+        // El interceptor ya mostró el mensaje del servidor.
+      }
     },
     async marcarInasistencia() {
-      await consultasApi.marcarInasistencia(this.consulta.id)
+      try {
+        const res = await consultasApi.marcarInasistencia(this.consulta.id)
+        this.aplicarRespuesta(res.data)
+      } catch {
+        // El interceptor ya mostró el mensaje del servidor.
+      }
     }
   }
 }
